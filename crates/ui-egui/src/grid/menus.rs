@@ -264,6 +264,11 @@ pub(super) fn set_fill_tag(app: &mut SheetApp, src: RangeRef, target: RangeRef) 
 /// Fill Years: it undoes the drag's fill, then runs `edit.autoFill` in that mode.
 /// The button goes away as soon as anything else changes the workbook or the selection moves.
 pub(super) fn fill_options_tag(app: &mut SheetApp, ui: &mut egui::Ui, geo: &Geo, sh: &Sheet) {
+    // SimpleGrid: kein Optionen-Knopf nach dem Ausfüllen (englisches Menü).
+    if crate::einfach::AUSFUELLKAESTCHEN {
+        app.grid.fill_tag = None;
+        return;
+    }
     let Some(tag) = app.grid.fill_tag.clone() else { return };
     let current = app.session.active().is_some_and(|d| {
         d.uid == tag.uid

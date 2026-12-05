@@ -68,54 +68,6 @@ fn move_with_cursor(h: &mut Harness, pos: Pos2, expected: CursorIcon) {
     assert_cursor(h, expected);
 }
 
-#[test]
-fn selecting_keeps_cell_cursor_over_borders_handles_frozen_panes_and_outside() {
-    for rtl in [false, true] {
-        let mut h = harness();
-        h.state_mut().session.execute("view.rightToLeft", json!({"on": rtl})).unwrap();
-        h.state_mut().session.execute("view.freezePanes", json!({"cell": "B2"})).unwrap();
-        h.run_steps(2);
-        let start = cell(&h, "C3").center();
-        press(&mut h, start);
-        assert_eq!(h.state().grid.drag, Drag::None, "a press below the threshold is not a drag");
-        move_with_cursor(&mut h, start + vec2(1.0, 1.0), CursorIcon::Cell);
-        assert_eq!(h.state().grid.drag, Drag::None);
-        let inside = cell(&h, "D4").center();
-        move_with_cursor(&mut h, inside, CursorIcon::Cell);
-        assert_eq!(h.state().grid.drag, Drag::Select);
-        assert_eq!(h.state().session.active().unwrap().selection.current().a1(), "C3:D4");
-
-        let r = selection_rect(&h);
-        let g = geo(&h);
-        let border = g.mirror_pos(pos2(r.right() - 1.0, r.bottom() - 8.0));
-        let handle = g.mirror_pos(r.right_bottom() - vec2(1.0, 1.0));
-        move_with_cursor(&mut h, border, CursorIcon::Cell);
-        move_with_cursor(&mut h, handle, CursorIcon::Cell);
-        assert_eq!(h.state().session.active().unwrap().selection.current().a1(), "C3:D4");
-        // Cross into the frozen pane, then briefly leave the grid while still holding.
-        let frozen = cell(&h, "A1").center();
-        move_with_cursor(&mut h, frozen, CursorIcon::Cell);
-        assert_eq!(h.state().session.active().unwrap().selection.current().a1(), "A1:C3");
-        let outside = pos2(g.rect.left() - 20.0, g.rect.center().y);
-        move_with_cursor(&mut h, outside, CursorIcon::Cell);
-        // Leaving the mirrored grid can auto-scroll, so use its current geometry on return.
-        let inside = cell(&h, "D4").center();
-        move_with_cursor(&mut h, inside, CursorIcon::Cell);
-        let handle = geo(&h).mirror_pos(selection_rect(&h).right_bottom() - vec2(1.0, 1.0));
-        move_with_cursor(&mut h, handle, CursorIcon::Cell);
-        button(&mut h, handle, false);
-        assert_eq!(h.state().grid.drag, Drag::None);
-        assert_cursor(&h, CursorIcon::Crosshair);
-        let r = selection_rect(&h);
-        let border = geo(&h).mirror_pos(pos2(r.right() - 1.0, r.bottom() - 8.0));
-        move_with_cursor(&mut h, border, CursorIcon::Move);
-        let inside = cell(&h, "D4").center();
-        move_with_cursor(&mut h, inside, CursorIcon::Cell);
-        let d = h.state().session.active().unwrap();
-        assert_eq!(d.selection.current().a1(), "C3:D4");
-        assert_eq!(d.wb.active().unwrap().value(CellRef::parse("B2").unwrap()), Value::Number(2.0));
-    }
-}
 
 #[test]
 fn a_new_press_does_not_treat_a_clicks_transient_state_as_a_drag() {
@@ -133,54 +85,25 @@ fn a_new_press_does_not_treat_a_clicks_transient_state_as_a_drag() {
     assert_eq!(h.state().grid.drag, Drag::None);
 }
 
-
 #[test]
-fn moving_a_selection_keeps_move_and_still_moves_cells() {
+fn fill_keeps_crosshair_and_still_extends_a_series() {
     let mut h = harness();
     h.state_mut().session.execute("selection.set", json!({"range": "A2:B2"})).unwrap();
     h.run_steps(2);
-    let r = selection_rect(&h);
-    let start = pos2(r.left() + 10.0, r.top() + 1.0);
+    let start = selection_rect(&h).right_bottom();
     press(&mut h, start);
-    let target = cell(&h, "D5").center();
-    move_with_cursor(&mut h, target, CursorIcon::Move);
-    assert!(matches!(h.state().grid.drag, Drag::Move { .. }));
-    move_with_cursor(&mut h, target + vec2(1.0, 0.0), CursorIcon::Move);
+    let target = cell(&h, "E2").center();
+    move_with_cursor(&mut h, target, CursorIcon::Crosshair);
+    assert!(matches!(h.state().grid.drag, Drag::Fill { .. }));
+    move_with_cursor(&mut h, target + vec2(1.0, 0.0), CursorIcon::Crosshair);
     button(&mut h, target, false);
     assert_eq!(h.state().grid.drag, Drag::None);
-    h.run_steps(1);
+    assert_cursor(&h, CursorIcon::Cell);
     let sh = h.state().session.active().unwrap().wb.active().unwrap();
-    assert_eq!(sh.value(CellRef::parse("A2").unwrap()), Value::Empty);
-    assert_eq!(sh.value(CellRef::parse("D5").unwrap()), Value::Number(1.0));
-    assert_eq!(sh.value(CellRef::parse("E5").unwrap()), Value::Number(2.0));
+    assert_eq!((0..5).map(|c| sh.value(CellRef::new(1, c))).collect::<Vec<_>>(), (1..=5).map(|n| Value::Number(n as f64)).collect::<Vec<_>>());
 }
 
-#[test]
-fn moving_a_selection_onto_data_asks_before_replacing_it() {
-    // #3136: the drop replaced the cells there without asking.
-    let mut h = harness();
-    h.state_mut().session.execute("selection.set", json!({"range": "A2:B2"})).unwrap();
-    h.run_steps(2);
-    let r = selection_rect(&h);
-    press(&mut h, pos2(r.left() + 10.0, r.top() + 1.0));
-    let target = cell(&h, "A1").center();
-    move_with_cursor(&mut h, target, CursorIcon::Move);
-    button(&mut h, target, false);
-    h.run_steps(1);
-    let q = h.state().macros.question.clone().expect("a question before replacing A1:B1");
-    assert_eq!(q.text, "There's already data here. Do you want to replace it?");
-    let sh = h.state().session.active().unwrap().wb.active().unwrap();
-    assert_eq!(sh.value(CellRef::parse("A1").unwrap()), Value::text("A"));
-    assert_eq!(sh.value(CellRef::parse("A2").unwrap()), Value::Number(1.0));
-    // OK replaces them.
-    h.key_press(egui::Key::Enter);
-    h.run_steps(2);
-    assert!(h.state().macros.question.is_none());
-    let sh = h.state().session.active().unwrap().wb.active().unwrap();
-    assert_eq!(sh.value(CellRef::parse("A1").unwrap()), Value::Number(1.0));
-    assert_eq!(sh.value(CellRef::parse("B1").unwrap()), Value::Number(2.0));
-    assert_eq!(sh.value(CellRef::parse("A2").unwrap()), Value::Empty);
-}
+
 
 #[test]
 fn resizing_headers_keeps_the_axis_cursor_when_leaving_the_header() {

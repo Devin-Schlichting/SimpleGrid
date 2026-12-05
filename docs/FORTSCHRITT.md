@@ -198,3 +198,17 @@ Umsetzung von `docs/FEHLERLISTE.md`:
 - Lange Zahlen (z. B. 1234567891234) erscheinen beim Eintippen ganz statt als 1,2346E+12: Format „0“ und breitere
   Spalte, mit einem Rückgängig zurücknehmbar.
 - Grüner Haken / rotes Kreuz nur noch beim Eintippen einer Formel (beginnt mit „=“).
+
+## Version 0.2.4 (2026-12-06)
+Nach Rückmeldung vom Laptop (1920 × 1080, 125 %):
+- Kopfbereich deutlich niedriger: Kopfzeile 48 pt, Register 40 pt, Kacheln 54 pt mit kleineren Symbolen; Blattleiste
+  unten 38–40 pt. In Laptop-Größe sind 30 statt 25 Zeilen zu sehen.
+- SimpleGrid startet immer maximiert und merkt sich keine Fenstergröße mehr (vorher ragte das Fenster über den Rand).
+- Ausfüllkästchen wieder an (etwas größer, großzügiger anzufassen), ohne englisches Menü und Optionen-Knopf.
+- Automatisches Blättern beim Markieren am Rand: ruhig und gleichmäßig (ca. 6–20 Zeilen pro Sekunde), auch bei
+  stillstehender Maus.
+- Verschieben durch Ziehen am Rand der Markierung abgeschaltet.
+- Euro-Knopf zeigt „€“ statt „$“.
+- Gedruckte Anleitung `docs/anleitung/SimpleGrid-Anleitung.pdf` (7 Seiten): Rückgängig, Kopieren, Verschieben,
+  Rechnen mit =, Summe, Weiterziehen, Aussehen, Zeilen und Spalten, Drucken. Bilder aus dem echten Programm;
+  Werkzeuge zum Neuerzeugen in `docs/anleitung/werkzeug/`.

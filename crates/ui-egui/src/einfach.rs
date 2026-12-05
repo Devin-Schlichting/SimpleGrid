@@ -11,16 +11,21 @@ use serde_json::{Value as Json, json};
 use crate::SheetApp;
 use crate::theme::{self, Tokens};
 
-/// Das kleine Ausfüllkästchen an der Markierung (Ziehen füllt Zellen weiter). Abgeschaltet: zu klein
-/// und leicht aus Versehen gezogen; sein englisches Menü entfällt damit auch.
-pub const AUSFUELLKAESTCHEN: bool = false;
+/// Das Ausfüllkästchen unten rechts an der Markierung: Ziehen füllt Zellen weiter (Formeln laufen
+/// mit). Etwas größer als bei GridCraft; das englische Menü danach (Rechtsziehen, Optionen-Knopf) entfällt.
+pub const AUSFUELLKAESTCHEN: bool = true;
+/// Kantenlänge des sichtbaren Ausfüllkästchens; angefasst werden kann es etwas großzügiger.
+pub const KAESTCHEN: f32 = 9.0;
+pub const KAESTCHEN_GREIFEN: f32 = 15.0;
+/// Markierte Zellen am Rand anfassen und verschieben (GridCraft). Abgeschaltet: geschieht leicht aus Versehen.
+pub const VERSCHIEBEN_AM_RAND: bool = false;
 /// GridCraft's Hintergrund-Fehlerprüfung (grüne Ecken bei „Zahl als Text“ mit englischem Menü). Abgeschaltet.
 pub const FEHLERPRUEFUNG: bool = false;
 
 /// Zentrale Maße der einfachen Oberfläche. Eine Änderung hier wirkt auf alle Schaltflächen.
 pub mod masse {
     /// Mindesthöhe einer Schaltfläche in Punkten.
-    pub const KNOPF_HOEHE: f32 = 52.0;
+    pub const KNOPF_HOEHE: f32 = 40.0;
     /// Mindestbreite einer Schaltfläche in Punkten.
     pub const KNOPF_BREITE: f32 = 84.0;
     /// Schriftgröße der Beschriftungen.
@@ -30,10 +35,12 @@ pub mod masse {
     /// Abstand zwischen zwei Schaltflächen.
     pub const ABSTAND: f32 = 8.0;
     /// Kacheln (Symbol über Beschriftung) in den Registern.
-    pub const KACHEL_BREITE: f32 = 92.0;
-    pub const KACHEL_HOEHE: f32 = 88.0;
+    pub const KACHEL_BREITE: f32 = 76.0;
+    pub const KACHEL_HOEHE: f32 = 54.0;
+    /// Schriftgröße auf den Kacheln.
+    pub const KACHEL_SCHRIFT: f32 = 15.0;
     /// Größe der Symbole auf den Kacheln.
-    pub const SYMBOL: f32 = 30.0;
+    pub const SYMBOL: f32 = 20.0;
 }
 
 /// Zentrale Texte der einfachen Oberfläche, in einfachen Alltagswörtern.
@@ -261,7 +268,7 @@ fn kachel(ui: &mut Ui, sym: crate::icons::Icon, text: &str, tipp: &str, aus: Opt
 /// Wie [`kachel`], gibt aber die egui-Antwort zurück (z. B. um ein Auswahlfenster daran zu hängen).
 fn kachel_antwort(ui: &mut Ui, sym: crate::icons::Icon, text: &str, tipp: &str, aus: Option<&str>, an: bool) -> egui::Response {
     let t = Tokens::get(ui.ctx());
-    let schrift = theme::ui_bold(masse::SCHRIFT);
+    let schrift = theme::ui_bold(masse::KACHEL_SCHRIFT);
     let farbe = if aus.is_some() {
         t.text_disabled
     } else if an {
@@ -296,11 +303,11 @@ fn kachel_antwort(ui: &mut Ui, sym: crate::icons::Icon, text: &str, tipp: &str, 
     } else {
         crate::icons::paint(
             p,
-            egui::Rect::from_center_size(egui::pos2(rect.center().x, rect.top() + 30.0), vec2(masse::SYMBOL, masse::SYMBOL)),
+            egui::Rect::from_center_size(egui::pos2(rect.center().x, rect.top() + 17.0), vec2(masse::SYMBOL, masse::SYMBOL)),
             sym,
             symbol_farbe,
         );
-        p.galley(egui::pos2(rect.center().x - galley.size().x / 2.0, rect.bottom() - 16.0 - galley.size().y), galley, farbe);
+        p.galley(egui::pos2(rect.center().x - galley.size().x / 2.0, rect.bottom() - 6.0 - galley.size().y), galley, farbe);
     }
     r.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, aus.is_none(), text));
     let r = match aus {
@@ -393,10 +400,10 @@ pub fn leiste(app: &mut SheetApp, ui: &mut Ui) {
     if !niedrig {
         egui::Panel::top("simplegrid_kopf")
             .resizable(false)
-            .exact_size(56.0)
+            .exact_size(48.0)
             .frame(egui::Frame::NONE.fill(t.ribbon).inner_margin(egui::Margin::symmetric(20, 0)))
             .show(ui, |ui| {
-                // Alles auf einer Linie: senkrecht mittig in der 56 px hohen Kopfzeile.
+                // Alles auf einer Linie: senkrecht mittig in der 48 px hohen Kopfzeile.
                 ui.horizontal_centered(|ui| {
                     logo(ui, 32.0);
                     ui.add_space(4.0);
@@ -443,7 +450,7 @@ pub fn leiste(app: &mut SheetApp, ui: &mut Ui) {
                         .fill(if an { t.accent } else { t.window })
                         .stroke(egui::Stroke::new(2.0, if an { t.accent } else { t.ribbon_border }))
                         .corner_radius(egui::CornerRadius { nw: 10, ne: 10, sw: 0, se: 0 })
-                        .min_size(vec2(120.0, 50.0));
+                        .min_size(vec2(120.0, 40.0));
                     if ui.add(b).on_hover_text(format!("Knöpfe für „{}“ zeigen", reg.name())).clicked() {
                         app.einfach.register = reg;
                     }
@@ -456,7 +463,7 @@ pub fn leiste(app: &mut SheetApp, ui: &mut Ui) {
         .frame(
             egui::Frame::NONE
                 .fill(t.ribbon)
-                .inner_margin(egui::Margin { left: 20, right: 20, top: 14, bottom: 14 })
+                .inner_margin(egui::Margin { left: 20, right: 20, top: 6, bottom: 6 })
                 .stroke(egui::Stroke::new(1.0, t.ribbon_border)),
         )
         .show(ui, |ui| {
@@ -507,7 +514,7 @@ pub fn fusszeile(app: &mut SheetApp, ui: &mut Ui) {
     let t = Tokens::get(ui.ctx());
     egui::Panel::bottom("simplegrid_fuss")
         .resizable(false)
-        .frame(egui::Frame::NONE.fill(t.ribbon).inner_margin(egui::Margin::symmetric(20, 8)).stroke(egui::Stroke::new(1.0, t.ribbon_border)))
+        .frame(egui::Frame::NONE.fill(t.ribbon).inner_margin(egui::Margin::symmetric(20, 5)).stroke(egui::Stroke::new(1.0, t.ribbon_border)))
         .show(ui, |ui| {
             ui.horizontal_wrapped(|ui| {
                 ui.spacing_mut().item_spacing = vec2(8.0, 6.0);
@@ -518,7 +525,7 @@ pub fn fusszeile(app: &mut SheetApp, ui: &mut Ui) {
                     .unwrap_or_default();
                 for (i, name) in namen.iter().enumerate() {
                     let an = i == aktiv;
-                    let b = egui::Button::new(RichText::new(name).font(if an { theme::ui_bold(18.0) } else { theme::ui_font(18.0) }).color(if an {
+                    let b = egui::Button::new(RichText::new(name).font(if an { theme::ui_bold(16.0) } else { theme::ui_font(16.0) }).color(if an {
                         t.accent_dark
                     } else {
                         t.text
@@ -526,7 +533,7 @@ pub fn fusszeile(app: &mut SheetApp, ui: &mut Ui) {
                     .fill(if an { t.accent_soft } else { t.ribbon })
                     .stroke(egui::Stroke::new(if an { 3.0 } else { 2.0 }, if an { t.accent } else { t.ribbon_border }))
                     .corner_radius(10.0)
-                    .min_size(vec2(110.0, 48.0));
+                    .min_size(vec2(96.0, 38.0));
                     let r = ui.add(b).on_hover_text("Dieses Blatt zeigen (Doppelklick: umbenennen)");
                     if r.double_clicked() {
                         app.einfach.frage = Some(Frage::Umbenennen { blatt: i, name: name.clone() });
@@ -578,7 +585,7 @@ fn kopfknopf(ui: &mut Ui, text: &str, tipp: &str, aus: Option<&str>) -> bool {
     let icon = 24.0;
     let breite = 14.0 + icon + 8.0 + galley.size().x + 16.0;
     let sense = if aus.is_some() { egui::Sense::hover() } else { egui::Sense::click() };
-    let (rect, r) = ui.allocate_exact_size(vec2(breite, 40.0), sense);
+    let (rect, r) = ui.allocate_exact_size(vec2(breite, 36.0), sense);
     let (fill, rand) = if aus.is_none() && r.is_pointer_button_down_on() {
         (t.pressed, t.accent)
     } else if aus.is_none() && r.hovered() {

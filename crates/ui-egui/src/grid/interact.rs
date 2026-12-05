@@ -44,7 +44,7 @@ impl InteractionInput<'_> {
     }
 
     fn on_current_border(&self, p: Pos2) -> bool {
-        on_border(self.current_rect, p) && self.border_panes.iter().any(|r| r.contains(p))
+        crate::einfach::VERSCHIEBEN_AM_RAND && on_border(self.current_rect, p) && self.border_panes.iter().any(|r| r.contains(p))
     }
 }
 
@@ -76,7 +76,8 @@ pub(super) fn interact(app: &mut SheetApp, ui: &mut egui::Ui, resp: &egui::Respo
     let sel = app.session.active().map(|d| d.selection.clone()).unwrap_or_default();
     let cur_rect = geo.range_rect(sh, sel.current());
     // SimpleGrid: ohne Ausfüllkästchen gibt es nichts zu greifen.
-    let handle = if crate::einfach::AUSFUELLKAESTCHEN { Rect::from_center_size(cur_rect.right_bottom(), vec2(9.0, 9.0)) } else { Rect::NOTHING };
+    let k = crate::einfach::KAESTCHEN_GREIFEN;
+    let handle = if crate::einfach::AUSFUELLKAESTCHEN { Rect::from_center_size(cur_rect.right_bottom(), vec2(k, k)) } else { Rect::NOTHING };
     // The fill handle and the move border only react in the panes where they are painted, not
     // over the frozen rows/columns that a scrolled selection lies under.
     let handle_panes = geo.range_panes(RangeRef::cell(sel.current().end));
@@ -482,7 +483,8 @@ fn handle_press(app: &mut SheetApp, input: &InteractionInput<'_>) {
         return;
     }
     if on_handle(p) {
-        app.grid.drag = Drag::Fill { target: None, menu: resp.drag_started_by(egui::PointerButton::Secondary) };
+        // SimpleGrid: kein (englisches) Menü beim Ziehen mit der rechten Taste.
+        app.grid.drag = Drag::Fill { target: None, menu: false };
         return;
     }
     if on_cur_border(p) && resp.drag_started() {
@@ -635,20 +637,27 @@ fn handle_dragging(app: &mut SheetApp, input: &InteractionInput<'_>) {
     if resp.dragged()
         && let Some(p) = pos
     {
-        // Auto-scroll near edges.
-        let edge = 24.0;
+        // Auto-scroll near edges. SimpleGrid: gleichmäßig und ruhig (früher je Mausbewegung ein großer
+        // Sprung), läuft auch bei stillstehender Maus weiter.
         let mut auto = egui::Vec2::ZERO;
-        if p.y > geo.cells.bottom() - edge {
-            auto.y = 20.0;
+        if p.y > geo.cells.bottom() - RAND {
+            auto.y = randtempo(p.y - (geo.cells.bottom() - RAND));
         }
-        if p.y < geo.cells.top() + edge * 0.5 && !matches!(app.grid.drag, Drag::ResizeRow { .. }) {
-            auto.y = -20.0;
+        if p.y < geo.cells.top() + RAND * 0.5 && !matches!(app.grid.drag, Drag::ResizeRow { .. }) {
+            auto.y = -randtempo(geo.cells.top() + RAND * 0.5 - p.y);
         }
-        if p.x > geo.cells.right() - edge {
-            auto.x = 30.0;
+        if p.x > geo.cells.right() - RAND {
+            auto.x = randtempo(p.x - (geo.cells.right() - RAND)) * 1.5;
         }
-        if p.x < geo.cells.left() + edge * 0.5 && !matches!(app.grid.drag, Drag::ResizeCol { .. }) {
-            auto.x = -30.0;
+        if p.x < geo.cells.left() + RAND * 0.5 && !matches!(app.grid.drag, Drag::ResizeCol { .. }) {
+            auto.x = -randtempo(geo.cells.left() + RAND * 0.5 - p.x) * 1.5;
+        }
+        // Pro Sekunde gleich schnell, egal wie oft die Maus bewegt wird oder neu gezeichnet wird.
+        let dt = resp.ctx.input(|i| i.stable_dt).clamp(0.001, 0.05);
+        auto *= dt;
+        if auto != egui::Vec2::ZERO && matches!(app.grid.drag, Drag::Select | Drag::Rows(_) | Drag::Cols(_) | Drag::PointRows(_) | Drag::PointCols(_) | Drag::Fill { .. } | Drag::MoveCols { .. } | Drag::Move { .. }) {
+            // Weiterlaufen ohne Mausbewegung (etwa 60 Schritte pro Sekunde).
+            resp.ctx.request_repaint_after(std::time::Duration::from_millis(16));
         }
         let pc = CellRef::new(
             geo.row_at(sh, p.y.clamp(geo.cells.top() + 1.0, geo.cells.bottom() - 1.0)),
@@ -949,6 +958,16 @@ fn coalesce_last_undo(app: &mut SheetApp) {
             d.undo.remove(n - 1);
         }
     }
+}
+
+/// Breite des Randstreifens, in dem beim Ziehen automatisch weitergeblättert wird.
+const RAND: f32 = 32.0;
+
+/// Pixel pro Sekunde beim automatischen Blättern: `tiefe` ist, wie weit die Maus im Randstreifen
+/// bzw. darüber hinaus ist. Bewusst ruhig: am Rand etwa 6 Zeilen pro Sekunde, weit draußen
+/// höchstens etwa 20.
+fn randtempo(tiefe: f32) -> f32 {
+    (120.0 + tiefe.max(0.0) * 4.0).min(400.0)
 }
 
 fn scroll_by(app: &mut SheetApp, d: egui::Vec2) {

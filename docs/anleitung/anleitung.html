@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>SimpleGrid – Anleitung</title>
+<style>
+  @font-face { font-family: "Inter"; src: url("../../assets/fonts/Inter-Regular.ttf"); font-weight: 400; }
+  @font-face { font-family: "Inter"; src: url("../../assets/fonts/Inter-Bold.ttf"); font-weight: 700; }
+  @page { size: A4; margin: 14mm 15mm 14mm 15mm; }
+  :root { --gruen: #047857; --rot: #dc2626; --text: #1f2937; --grau: #f3f4f6; --linie: #d1d5db; }
+  * { box-sizing: border-box; }
+  body { font-family: "Inter", "Segoe UI", sans-serif; color: var(--text); font-size: 15pt; line-height: 1.33; margin: 0; background: #fff; }
+  h1 { font-size: 30pt; margin: 0 0 4mm; color: var(--gruen); }
+  h2 { font-size: 19pt; margin: 0 0 2.5mm; padding: 1.5mm 4mm; background: var(--gruen); color: #fff; border-radius: 3mm; }
+  section { margin-bottom: 7mm; break-inside: avoid; }
+  ol.schritte { break-inside: avoid; }
+  h3 { font-size: 18pt; margin: 0 0 2mm; color: var(--gruen); }
+  h2, h2 + p { break-after: avoid; }
+  li, table, tr, .kasten, img, .paar, .block { break-inside: avoid; }
+  p:has(+ ol), img + ol > li:first-child { break-before: avoid; }
+  ol.schritte { list-style: none; padding: 0; margin: 0 0 3mm; counter-reset: s; }
+  ol.schritte > li { counter-increment: s; position: relative; padding-left: 13mm; margin-bottom: 2mm; min-height: 8mm; }
+  ol.schritte > li::before { content: counter(s); position: absolute; left: 0; top: -0.5mm; width: 9mm; height: 9mm; border-radius: 50%;
+    background: var(--rot); color: #fff; font-weight: 700; font-size: 15pt; display: flex; align-items: center; justify-content: center; }
+  img.bild { display: block; width: 86%; margin: 2mm auto 3mm; border: 1px solid var(--linie); border-radius: 2mm; break-after: avoid; }
+  img.bild.halb { width: 62%; }
+  .paar { display: flex; gap: 4mm; align-items: center; margin: 2mm 0 3mm; }
+  .paar img { width: 48%; border: 1px solid var(--linie); border-radius: 2mm; }
+  .paar span { font-size: 22pt; color: var(--gruen); font-weight: 700; }
+  img.knopf { height: 12mm; vertical-align: middle; margin: -2mm 0.5mm 0; }
+  .kasten { background: var(--grau); border-left: 2mm solid var(--gruen); padding: 3mm 4mm; border-radius: 2mm; margin: 2mm 0; }
+  .kasten.achtung { border-left-color: var(--rot); }
+  .kasten b:first-child { display: block; margin-bottom: 1mm; }
+  table { border-collapse: collapse; width: 100%; margin: 2mm 0 3mm; }
+  td, th { border: 1px solid var(--linie); padding: 2mm 3mm; text-align: left; vertical-align: middle; }
+  th { background: var(--grau); }
+  code, .taste { font-family: "Inter", sans-serif; font-weight: 700; background: #fff; border: 1.5px solid #9ca3af; border-bottom-width: 3px;
+    border-radius: 1.5mm; padding: 0 2mm; white-space: nowrap; }
+  code.formel { border: none; background: #e0f2fe; color: #075985; }
+  p { margin: 0 0 2.5mm; }
+  ul.inhalt { columns: 2; font-size: 15pt; padding-left: 6mm; }
+  .klein { font-size: 13pt; color: #4b5563; }
+</style>
+</head>
+<body>
+
+<section>
+  <p>Die roten Zahlen in den Bildern gehören zu den Schritten darunter.</p>
+</section>
+
+<section>
+  <div class="block"><h2>Rückgängig machen</h2>
+  <p>Etwas ist schiefgegangen? Kein Problem – fast alles lässt sich zurücknehmen.</p>
+  </div><ol class="schritte">
+    <li>Auf <img class="knopf" src="bilder/knopf/rueckgaengig.png" alt="Rückgängig"> klicken. Der letzte Schritt ist zurückgenommen.</li>
+    <li>Noch einmal klicken nimmt auch den Schritt davor zurück – so oft wie nötig.</li>
+  </ol>
+  <p>Zu viel zurückgenommen? Auf <img class="knopf" src="bilder/knopf/wiederholen.png" alt="Wiederholen"> klicken.</p>
+  <div class="kasten"><b>Tipp</b>Mit der Tastatur geht es auch: <span class="taste">Strg</span> gedrückt halten und <span class="taste">Z</span> drücken.</div>
+</section>
+
+<section>
+  <div class="block"><h2>Kopieren</h2>
+  <p>Inhalt an eine zweite Stelle kopieren. Das Original bleibt stehen.</p>
+  <img class="bild" src="bilder/kopieren.png" alt=""></div>
+  <ol class="schritte">
+    <li>Die Zellen markieren: auf die erste Zelle klicken, die Maustaste <b>gedrückt halten</b>, bis zur letzten Zelle ziehen, loslassen.</li>
+    <li>Auf <img class="knopf" src="bilder/knopf/kopieren.png" alt="Kopieren"> klicken. Um die Zellen läuft jetzt eine gestrichelte Linie.</li>
+    <li>Auf die Zelle klicken, wo die Kopie hin soll (die Kopie beginnt dort oben links).</li>
+    <li>Auf <img class="knopf" src="bilder/knopf/einfuegen.png" alt="Einfügen"> klicken. Fertig.</li>
+  </ol>
+  <p class="klein">Man kann danach auch an weiteren Stellen noch einmal auf Einfügen klicken.</p>
+</section>
+
+<section>
+  <div class="block"><h2>Verschieben</h2>
+  <p>Inhalt an eine andere Stelle bringen. An der alten Stelle ist er danach weg.</p>
+  <img class="bild" src="bilder/verschieben.png" alt=""></div>
+  <ol class="schritte">
+    <li>Die Zellen markieren (wie beim Kopieren).</li>
+    <li>Auf <img class="knopf" src="bilder/knopf/ausschneiden.png" alt="Ausschneiden"> klicken. Die Zellen bleiben noch stehen, bis man einfügt.</li>
+    <li>Auf die Zelle klicken, wo der Inhalt hin soll.</li>
+    <li>Auf <img class="knopf" src="bilder/knopf/einfuegen.png" alt="Einfügen"> klicken. Der Inhalt ist umgezogen.</li>
+  </ol>
+</section>
+
+<section>
+  <div class="block"><h2>Rechnen mit =</h2>
+  <p>Jede Rechnung beginnt mit einem <code>=</code>. Beispiel: Menge mal Preis.</p>
+  <img class="bild" src="bilder/rechnen.png" alt=""></div>
+  <ol class="schritte">
+    <li>Auf die Zelle klicken, in der das <b>Ergebnis</b> stehen soll (hier D2).</li>
+    <li><code>=</code> tippen. Dann auf die erste Zahl klicken (hier B2) – sie wird blau umrahmt.</li>
+    <li>Das Rechenzeichen tippen (hier <code>*</code> für „mal“), dann auf die zweite Zahl klicken (hier C2).</li>
+    <li>Auf den <b>grünen Haken</b> klicken (oder <span class="taste">Enter</span> drücken). Das Ergebnis erscheint.<br>
+      Das <b>rote Kreuz</b> bricht ab, ohne etwas zu ändern.</li>
+  </ol>
+</section>
+
+<section>
+  <h3>Die Rechenzeichen</h3>
+  <table>
+    <tr><th>Rechnung</th><th>Zeichen</th><th>So tippt man es</th><th>Beispiel</th></tr>
+    <tr><td>Plus</td><td><b>+</b></td><td><span class="taste">+</span></td><td><code class="formel">=B2+B3</code></td></tr>
+    <tr><td>Minus</td><td><b>−</b></td><td><span class="taste">-</span></td><td><code class="formel">=C2-1</code></td></tr>
+    <tr><td>Mal</td><td><b>*</b></td><td><span class="taste">⇧</span> + <span class="taste">+</span></td><td><code class="formel">=B2*C2</code></td></tr>
+    <tr><td>Geteilt</td><td><b>/</b></td><td><span class="taste">⇧</span> + <span class="taste">7</span></td><td><code class="formel">=C2/2</code></td></tr>
+    <tr><td>Gleich</td><td><b>=</b></td><td><span class="taste">⇧</span> + <span class="taste">0</span></td><td></td></tr>
+  </table>
+  <p class="klein"><span class="taste">⇧</span> ist die Umschalttaste (für Großbuchstaben). Sie gedrückt halten und die zweite Taste drücken.</p>
+  <div class="kasten"><b>Gut zu wissen</b>Ändert man später eine Zahl (z.&nbsp;B. den Preis), rechnet die Ergebnis-Zelle von selbst neu.</div>
+  <div class="kasten achtung"><b>Statt eines Ergebnisses steht ein seltsames Wort da?</b>
+    <code>#DIV/0!</code> – es wurde durch null oder durch eine leere Zelle geteilt.<br>
+    <code>#WERT!</code> – in der Rechnung steckt ein Text statt einer Zahl.<br>
+    Dann <img class="knopf" src="bilder/knopf/rueckgaengig.png" alt="Rückgängig"> klicken und neu versuchen.</div>
+</section>
+
+<section>
+  <div class="block"><h2>Zusammenzählen mit Summe</h2>
+  <p>Viele Zahlen auf einmal zusammenzählen, ohne sie einzeln anzuklicken.</p>
+  <img class="bild" src="bilder/summe.png" alt=""></div>
+  <ol class="schritte">
+    <li>Die Zahlen markieren, die zusammengezählt werden sollen (hier C2 bis C4).</li>
+    <li>Auf <img class="knopf" src="bilder/knopf/summe.png" alt="Summe"> klicken. In der Zelle darunter erscheint <code class="formel">=SUMME(C2:C4)</code>.</li>
+    <li>Auf den <b>grünen Haken</b> klicken. Die Summe steht da.</li>
+  </ol>
+</section>
+
+<section>
+  <div class="block"><h2>Rechnung nach unten weiterziehen</h2>
+  <p>Eine Rechnung soll in jeder Zeile gleich gemacht werden – ohne sie jedes Mal neu zu tippen.</p>
+  <div class="paar"><img src="bilder/ziehen1.png" alt=""><span>→</span><img src="bilder/ziehen2.png" alt=""></div></div>
+  <ol class="schritte">
+    <li>Auf die Zelle mit der fertigen Rechnung klicken (hier D2).</li>
+    <li>Die Maus genau auf das <b>kleine grüne Quadrat</b> unten rechts an der Zelle stellen. Der Mauszeiger wird zu einem dünnen Kreuz.
+      Jetzt die Maustaste <b>gedrückt halten</b>, nach unten bis zur letzten Zeile ziehen und loslassen.</li>
+    <li>Fertig: Jede Zeile rechnet mit ihren eigenen Zahlen (D3 rechnet B3 mal C3 usw.).</li>
+  </ol>
+</section>
+
+<section>
+  <div class="block"><h2>Aussehen ändern</h2>
+  <p>Schrift fett, größer oder farbig machen, Hintergrund färben, Zahlen als Euro zeigen.</p>
+  <img class="bild" src="bilder/schrift.png" alt=""></div>
+  <ol class="schritte">
+    <li>Die Zellen markieren, die anders aussehen sollen.</li>
+    <li>Oben auf das Register <b>„Schrift und Farbe“</b> klicken.</li>
+    <li>Auf den passenden Knopf klicken:</li>
+  </ol>
+  <table>
+    <tr><td><img class="knopf" src="bilder/knopf/fett.png" alt="Fett"></td><td>Dicke Schrift. Noch einmal klicken: wieder normal.</td></tr>
+    <tr><td><img class="knopf" src="bilder/knopf/groesse.png" alt="Größe"></td><td>Schriftgröße: anklicken und eine Zahl aus der Liste wählen.</td></tr>
+    <tr><td><img class="knopf" src="bilder/knopf/textfarbe.png" alt="Textfarbe"></td><td>Farbe der Schrift: anklicken und eine Farbe wählen.</td></tr>
+    <tr><td><img class="knopf" src="bilder/knopf/hintergrund.png" alt="Hintergrund"></td><td>Farbe hinter der Schrift: anklicken und eine Farbe wählen.</td></tr>
+    <tr><td><img class="knopf" src="bilder/knopf/euro.png" alt="Euro"></td><td>Zahlen als Geldbetrag zeigen, z.&nbsp;B. <b>2,50 €</b>. Noch einmal klicken: wieder normale Zahl.</td></tr>
+  </table>
+</section>
+
+<section>
+  <div class="block"><h2>Zeilen und Spalten</h2>
+  <img class="bild" src="bilder/zeilen.png" alt=""></div>
+  <h3>Eine leere Zeile einfügen</h3>
+  <ol class="schritte">
+    <li>In eine Zelle der Zeile klicken, <b>über</b> der die neue Zeile erscheinen soll.</li>
+    <li>Oben auf das Register <b>„Zeilen und Spalten“</b> klicken.</li>
+    <li>Auf <img class="knopf" src="bilder/knopf/zeile_hinzu.png" alt="Zeile hinzufügen"> klicken. Alles darunter rutscht eine Zeile nach unten.</li>
+  </ol>
+  <table>
+    <tr><td><img class="knopf" src="bilder/knopf/zeile_weg.png" alt="Zeile entfernen"></td><td>Entfernt die Zeile, in der man gerade ist. Steht etwas darin, fragt SimpleGrid vorher nach.</td></tr>
+    <tr><td><img class="knopf" src="bilder/knopf/spalte_hinzu.png" alt="Spalte hinzufügen"></td><td>Fügt <b>links</b> neben der Spalte, in der man gerade ist, eine leere Spalte ein.</td></tr>
+    <tr><td><img class="knopf" src="bilder/knopf/spalte_weg.png" alt="Spalte entfernen"></td><td>Entfernt die Spalte, in der man gerade ist (mit Rückfrage).</td></tr>
+  </table>
+</section>
+
+<section>
+  <div class="block"><h3>Eine Spalte breiter machen</h3>
+  <img class="bild halb" src="bilder/breite.png" alt=""></div>
+  <ol class="schritte">
+    <li>Die Maus oben auf die <b>Linie zwischen zwei Buchstaben</b> stellen (hier zwischen A und B). Der Mauszeiger wird zu einem Doppelpfeil ↔.</li>
+    <li>Die Maustaste gedrückt halten und nach rechts ziehen (breiter) oder nach links (schmaler). Loslassen.</li>
+  </ol>
+</section>
+
+<section>
+  <div class="block"><h2>Drucken</h2>
+  <img class="bild" src="bilder/drucken.png" alt=""></div>
+  <ol class="schritte">
+    <li>Oben auf das Register <b>„Drucken“</b> klicken.</li>
+    <li>Auf <img class="knopf" src="bilder/knopf/seitenansicht.png" alt="Seitenansicht und Drucken"> klicken. Man sieht jetzt, wie das Blatt gedruckt aussieht.</li>
+  </ol>
+  <div class="block"><img class="bild" src="bilder/seitenansicht.png" alt=""></div>
+  <ol class="schritte">
+    <li><b>Hochformat</b> oder <b>Querformat</b> wählen. Passt die Tabelle nicht auf ein Blatt, auf <b>„Alles auf eine Seite“</b> klicken.</li>
+    <li><b>Farbe</b> oder <b>Schwarz-Weiß</b> wählen. Falls darunter „3. Drucker“ steht: den Drucker auswählen.</li>
+    <li>Auf <b>„Jetzt drucken“</b> klicken.</li>
+    <li>Mit <b>„Zurück zur Tabelle“</b> geht es zurück zur Tabelle.</li>
+  </ol>
+  <div class="kasten"><b>Nur einen Teil drucken?</b>Vorher die gewünschten Zellen markieren und im Register „Drucken“ auf
+    <b>„Druckbereich festlegen“</b> klicken. Ein grüner gestrichelter Rahmen zeigt, was gedruckt wird.
+    „Druckbereich aufheben“ druckt wieder alles.</div>
+</section>
+
+</body>
+</html>

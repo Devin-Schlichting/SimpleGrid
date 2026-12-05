@@ -338,7 +338,10 @@ fn main() -> eframe::Result<()> {
     }
     let mut viewport = egui::ViewportBuilder::default()
         .with_title("SimpleGrid")
-        .with_inner_size([1440.0, 900.0])
+        // SimpleGrid: immer bildschirmfüllend starten (auch weitere Fenster). Die Größe darunter gilt
+        // nur, wenn man das Fenster verkleinert, und passt auch auf kleine Laptops mit 125 %.
+        .with_maximized(true)
+        .with_inner_size([1100.0, 680.0])
         .with_min_inner_size([640.0, 420.0])
         .with_app_id("simplegrid")
         .with_drag_and_drop(true);
@@ -349,7 +352,8 @@ fn main() -> eframe::Result<()> {
         viewport = viewport.with_icon(i);
     }
     let window_builder = viewport.clone();
-    let options = eframe::NativeOptions { viewport, ..Default::default() };
+    // Keine gemerkte Fenstergröße: sonst käme ein einmal halb großes Fenster immer wieder halb.
+    let options = eframe::NativeOptions { viewport, persist_window: false, ..Default::default() };
     #[cfg(unix)]
     let mut options = options;
     // Intel Macs: Metal's compiler aborts on wgpu's indirect-validation shaders (see graphics.rs).

@@ -23,6 +23,8 @@ fn main() {
     let mut seitenansicht = false;
     let mut register: Option<String> = None;
     let mut summe = false;
+    // SimpleGrid: eine Zelle mitten in der Eingabe zeigen (Text wie eingetippt).
+    let mut eingabe: Option<String> = None;
     let mut frage: Option<String> = None;
     let mut pane: Option<String> = None;
     let mut chart: Option<u32> = None;
@@ -67,6 +69,10 @@ fn main() {
             "--seitenansicht" => seitenansicht = true,
             // SimpleGrid: Register der Leiste (0–5) bzw. eine Rückfrage zeigen.
             "--summe" => summe = true,
+            "--eingabe" => {
+                i += 1;
+                eingabe = args.get(i).cloned();
+            }
             "--register" => {
                 i += 1;
                 register = args.get(i).cloned();
@@ -156,6 +162,9 @@ fn main() {
                 }
                 if summe {
                     simplegrid_ui_egui::einfach::summe(&mut app);
+                }
+                if let Some(t) = &eingabe {
+                    app.begin_edit(Some(t.clone()), false);
                 }
                 if let Some(t) = tab {
                     app.ui.ribbon_tab = t;

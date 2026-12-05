@@ -133,7 +133,8 @@ pub(crate) fn paint_selection(input: SelectionPaintInput<'_>) {
     // Fill handle (bottom-right of the current area). SimpleGrid: abgeschaltet (zu klein, wird aus
     // Versehen gezogen); `einfach::AUSFUELLKAESTCHEN` schaltet es wieder ein.
     if crate::einfach::AUSFUELLKAESTCHEN && app.editor.is_none() && range_in_pane(RangeRef::cell(sel.current().end), rows, cols) {
-        let h = Rect::from_center_size(outline.right_bottom(), vec2(6.0, 6.0));
+        let k = crate::einfach::KAESTCHEN;
+        let h = Rect::from_center_size(outline.right_bottom(), vec2(k, k));
         p.rect_filled(h.expand(1.0), 0.0, Color32::WHITE);
         p.rect_filled(h, 0.0, t.sel_border);
     }
